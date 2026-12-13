@@ -1,76 +1,166 @@
-<b>Project description</b><br>
-I am a security analyst working at a larger organization, tasked with keeping the system secure. I have recently discovered some potential security issues having to do with suspicious failed login attempts, or machines held throughout the organization – various departments, various employees – that could pose a security risk.
+# Apply Filters to SQL Queries
 
-<b>Objective: retrieve after hours failed login attempts</b><br>
-There was a potential security accident that happened after hours (18:00). To investigate this, a SQL query in the Maria DB table was run , looking for records of all login attempts after 18:00. This is the query I used.
-A star stands for “retrieve all”, and of course all numeric values need to have (‘’) around them since in our organization we take the threat of SQL injection seriously,
-and having the retrieved value(s) converted to strings also reduces the risk for excessive server load stemming from that.
+## Project Overview
 
+This project demonstrates the use of SQL to retrieve and filter data in a security-related scenario. Using MariaDB, I queried employee and login attempt records to investigate suspicious login activity and identify employees based on department and office location.
+
+The exercises focus on filtering data with `WHERE`, combining conditions with `AND` and `OR`, excluding records with `NOT`, and searching for patterns with `LIKE` and the wildcard symbol %.
+
+## Environment and Tools
+
+- **Database:** MariaDB
+- **Language:** SQL
+- **Tables:** `employees`, `log_in_attempts`
+- **Key SQL concepts:** `SELECT`, `WHERE`, `AND`, `OR`, `NOT`, `LIKE`
+
+---
+
+## 1. Retrieve After-Hours Failed Login Attempts
+
+**Scenario:** Investigate failed login attempts that occurred after business hours.
+
+```sql
 SELECT *
 FROM log_in_attempts
-WHERE login_time > '18:00' AND success = ‘0’;
+WHERE login_time > '18:00' AND success = 0;
+```
 
-The reason for the last zero (0) is that login success is a Boolean value that is either TRUE (stored as 1) or FALSE (stored as 0). There were 19 such attempts.
+**Explanation:**
+
+The query retrieves records from the `log_in_attempts` table where the login time is later than 18:00 and the login attempt was unsuccessful.
+
+The `AND` operator ensures that both conditions must be met. The `success` column uses `0` to represent a failed login attempt. The reason for the last zero (0) is that login success is stored as a Boolean value that is either TRUE (stored as 1) or FALSE (stored as 0).
+
+**Result:** 19 records were returned.
 
 <img src = "https://github.com/Henrik-Nordlund/Apply-filters-to-SQL-queries/blob/947cd6b2799336adbcbc48b28e0ab7e8ad44f7b6/Failed%20attempts%20to%20log%20in%20after%20hours.PNG"/>
 
-<b>Objective: retrieve login attempts on specific dates</b><br>
-There was a suspicious event on 2022-05-09. To investigate this, All login attempts on this day, and the day before was reviewed. A SQL query in the Maria DB table for records of all login attempts on those two days was run.
-This is the query used, to retrieve both using the OR keyword.
+---
 
-SELECT * 
- FROM log_in_attempts 
- WHERE login_date = '2022-05-08' OR login_date = '2022-05-09';
+## 2. Retrieve Login Attempts on Specific Dates
 
-Note that all login attempts are of interest in this case.
+**Scenario:** There was a suspicious event on 2022-05-09. To investigate this, All login attempts on this day, and the day before was reviewed. Note that all login attempts are of interest in this case. 
+
+```sql
+SELECT *
+FROM log_in_attempts
+WHERE login_date = '2022-05-08'
+   OR login_date = '2022-05-09';
+```
+
+**Explanation:**
+
+The query retrieves login attempts made on either of the two specified dates.
+
+The `OR` operator allows records matching either condition to be included in the result.
+
+**Result:** The query returned login attempts from both dates.
+
 <img src = "https://github.com/Henrik-Nordlund/Apply-filters-to-SQL-queries/blob/947cd6b2799336adbcbc48b28e0ab7e8ad44f7b6/Retrieve%20login%20attempts%20on%20specific%20dates.PNG"/>
 
-<b>Objective: retrieve login attempts outside of Mexico</b><br>
-There has been much suspicious activity with login attempts, but my organization has determined that those did originate from outside of Mexico. To retrieve those login attempts that needed further investigation, a query on the company was run on Maria DB in the table log_in_attempts.
-To make sure that no attempts originating from Mexico was included by mistake, a % sign was added since the system log the country both as MEXICO and as MEX.
-LIKE is a keyword that allows for searches using similar values rather than exact values, and of course NOT is a keyword that filters out all those values.
+---
 
-SELECT * FROM log_in_attempts
-WHERE NOT country LIKE 'MEX%';
+## 3. Retrieve Login Attempts Outside Mexico
 
+**Scenario:** There has been much suspicious activity with login attempts, but my organization has determined that those did originate from outside of Mexico. Investigate login attempts originating outside Mexico.
+
+```sql
+SELECT *
+FROM log_in_attempts
+WHERE country NOT LIKE 'MEX%';
+```
+
+**Explanation:**
+
+The `LIKE` operator is used with the wildcard `%` to match country values beginning with `MEX`. This covers both `MEX` and `MEXICO`.
+
+The `NOT LIKE` condition excludes those records, returning login attempts from all other countries.
+
+**Result:** 144 records were returned.
 
 <img src = "https://github.com/Henrik-Nordlund/Apply-filters-to-SQL-queries/blob/947cd6b2799336adbcbc48b28e0ab7e8ad44f7b6/Retrieve%20login%20attempts%20outside%20of%20Mexico.PNG"/>
-The snapshot covers a part of the list. The full list shows 144 such attempts.<br>
 
-<br>
-<b>Objective: retrieve employees in Marketing</b><br>
-There were security updates needed for some, but not all, machines in the Marketing department. Those needing attention were all situated somewhere in the East building.
-To find them in the employee table this query was used. The dollar sign is to ensure that no affected machine in East building with all its offices gets missed, and no other marketing personnel gets needlessly affected. AND is the keyword that ensure that both conditions must be met to retrieve that value.
+The snapshot above covers a part of that list.
 
+---
+
+## 4. Retrieve Marketing Employees in East
+
+**Scenario:** Identify employees in the Marketing department whose offices are located in the East building, in preparation for security updates. All The unpacthed machines are located in the same physical location.
+
+```sql
 SELECT *
 FROM employees
-WHERE department = 'Marketing' AND office LIKE 'East%';
+WHERE department = 'Marketing'
+  AND office LIKE 'East%';
+```
+
+**Explanation:**
+
+The query filters the `employees` table using two conditions.
+
+The first condition selects employees in the Marketing department. The second uses `LIKE 'East%'` to match office locations beginning with `East`, such as `East-170` and `East-320`.
+
+The `AND` operator ensures that both conditions must be satisfied.
+
+**Result:** 7 records were returned.
 
 <img src = "https://github.com/Henrik-Nordlund/Apply-filters-to-SQL-queries/blob/947cd6b2799336adbcbc48b28e0ab7e8ad44f7b6/Retrieve%20employees%20in%20Marketing.PNG"/>
 
-<b>Objective: retrieve employees in Finance or Sales</b><br>
-Our team needs to perform an additional security update for all employees in the Sales and in the Finance departments. To find the employees in those departments this Maria DB SQL query in the employee table was run,
-and filtered, for employees in the Finance and Sales departments, respectively. OR is a keyword that ensures that if any condition is met then that value should be retrieved. 
+---
 
+## 5. Retrieve Employees in Finance or Sales
+
+**Scenario:** Identify employees in the Finance or Sales departments whose machines require a security update.
+
+```sql
 SELECT *
 FROM employees
-WHERE department = 'Finance' OR department = 'Sales';
+WHERE department = 'Finance'
+   OR department = 'Sales';
+```
 
-<img src = "https://github.com/Henrik-Nordlund/Apply-filters-to-SQL-queries/blob/947cd6b2799336adbcbc48b28e0ab7e8ad44f7b6/Retrieve%20employees%20in%20Finance%20or%20Sales.PNG"/>
-The snapshot covers a part of the list. The full list is of 71 employees.<br><br>
+**Explanation:**
 
-<b>Objective: retrieve all employees not in IT</b><br>
-There was a need to perform a security update on all computer machines. Every employee in Information Technology department had already received that update,
-so this SQL query to find all other employees in the organization was effective so that those machines too could be updated.
-This was the query used in the employee data table, using the NOT keyword to filter out all employees in the IT department.
+The query retrieves employees belonging to either the Finance or Sales department.
 
-SELECT * 
+The `OR` operator allows records matching either department condition to be included.
+
+**Result:** 71 records were returned.
+
+<img src = "https://github.com/Henrik-Nordlund/Apply-filters-to-SQL-queries/blob/947cd6b2799336adbcbc48b28e0ab7e8ad44f7b6/Retrieve%20employees%20in%20Finance%20or%20Sales.PNG"/>   
+The snapshot above covers only a part of the list. 
+
+---
+
+## 6. Retrieve All Employees Not in IT
+
+**Scenario:** Identify employees outside the Information Technology department who do require a security update. Every employee in Information Technology department had already received that update.
+
+```sql
+SELECT *
 FROM employees
-WHERE NOT department = 'Information Technology'; 
+WHERE NOT department = 'Information Technology';
+```
 
+**Explanation:**
+
+The query retrieves all employees whose department is not Information Technology.
+
+The `NOT` operator negates the department condition, excluding employees belonging to that department.
+
+**Result:** 161 records were returned.
 
 <img src = "https://github.com/Henrik-Nordlund/Apply-filters-to-SQL-queries/blob/947cd6b2799336adbcbc48b28e0ab7e8ad44f7b6/Retrieve%20all%20employee%20not%20in%20IT.PNG"/>
-The snapshot covers a part of the list. The full list is of 161 employees.<br><br>
 
-<b>Summary</b><br>
-This project illustrates how filters can be applied to SQL queries, AND, OR and NOT to get more precise answers. I also used LIKE and the % sign to search for patterns in my searches.
+This snapshot covers only a part of the list. 
+
+---
+
+## Summary
+
+In this project, I used SQL filters to investigate login activity and retrieve employee records relevant to different security-related tasks.
+
+By combining conditions with `AND` and `OR`, excluding records with `NOT`, and using `LIKE` to search for patterns, I was able to narrow down datasets and retrieve the information needed for each scenario.
+
+These exercises demonstrate practical use of SQL for data retrieval and filtering in a cybersecurity context.
