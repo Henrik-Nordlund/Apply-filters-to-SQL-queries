@@ -29,7 +29,7 @@ WHERE login_time > '18:00' AND success = 0;
 
 The query retrieves records from the `log_in_attempts` table where the login time is later than 18:00 and the login attempt was unsuccessful.
 
-The `AND` operator ensures that both conditions must be met. The `success` column uses `0` to represent a failed login attempt. The reason for the last zero (0) is that login success is stored as a Boolean value that is either TRUE (stored as 1) or FALSE (stored as 0).
+The `AND` operator ensures that both conditions must be met. The `success` column uses `0` to represent a failed login attempt. The reason for the zero (0) is that login success is stored as a Boolean value, not a string, and that is either TRUE (stored as 1) or FALSE (stored as 0).
 
 **Result:** 19 records were returned.
 
@@ -39,7 +39,7 @@ The `AND` operator ensures that both conditions must be met. The `success` colum
 
 ## 2. Retrieve Login Attempts on Specific Dates
 
-**Scenario:** There was a suspicious event on 2022-05-09. To investigate this, All login attempts on this day, and the day before was reviewed. Note that all login attempts are of interest in this case. 
+**Scenario:** A suspicious event occurred on 2022-05-09. To investigate it, I retrieved all login attempts from that day and the preceding day. Both successful and failed login attempts were included. 
 
 ```sql
 SELECT *
@@ -62,7 +62,7 @@ The `OR` operator allows records matching either condition to be included in the
 
 ## 3. Retrieve Login Attempts Outside Mexico
 
-**Scenario:** There has been much suspicious activity with login attempts, but my organization has determined that those did originate from outside of Mexico. Investigate login attempts originating outside Mexico.
+**Scenario:** The organization had identified suspicious login activity and determined that it did not originate from Mexico. I therefore investigated login attempts originating outside Mexico.
 
 ```sql
 SELECT *
@@ -86,7 +86,7 @@ The snapshot above covers a part of that list.
 
 ## 4. Retrieve Marketing Employees in East
 
-**Scenario:** Identify employees in the Marketing department whose offices are located in the East building, in preparation for security updates. All The unpacthed machines are located in the same physical location.
+**Scenario:** Identify employees in the Marketing department whose offices are located in the East building, in preparation for security updates.
 
 ```sql
 SELECT *
@@ -135,7 +135,7 @@ The snapshot above covers only a part of the list.
 
 ## 6. Retrieve All Employees Not in IT
 
-**Scenario:** Identify employees outside the Information Technology department who do require a security update. Every employee in Information Technology department had already received that update.
+**Scenario:** Identify employees outside the Information Technology department who still require a security update. Employees in the Information Technology department had already received the update.
 
 ```sql
 SELECT *
