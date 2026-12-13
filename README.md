@@ -4,7 +4,7 @@
 
 This project demonstrates the use of SQL to retrieve and filter data in a security-related scenario. Using MariaDB, I queried employee and login attempt records to investigate suspicious login activity and identify employees based on department and office location.
 
-The exercises focus on filtering data with `WHERE`, combining conditions with `AND` and `OR`, excluding records with `NOT`, and searching for patterns with `LIKE` and the wildcard symbol %.
+The exercises focus on filtering data with `WHERE`, combining conditions with `AND` and `OR`, excluding records with `NOT`, and searching for patterns with `LIKE` and the wildcard symbol `%`.
 
 ## Environment and Tools
 
